@@ -78,3 +78,11 @@
 .camera-toolbar input { accent-color:#b7dec9; }
 #camera-help { color:#829b8b; font-size:9px; line-height:1.4; margin:6px 0 0; }
 @media(max-width:1220px) { .scene-view-controls { padding:8px 10px; } .camera-toolbar { gap:6px; } .camera-toolbar button { padding:4px 6px; } }
+
+
+.model-download { margin-top:12px; display:flex; flex-direction:column; align-items:flex-start; gap:5px; }
+.model-download-button { display:inline-flex; align-items:center; justify-content:center; border:1px solid #4b6956; border-radius:6px; padding:8px 11px; color:#c7e0cf; background:#223429; font-size:11px; line-height:1.3; text-decoration:none; white-space:nowrap; }
+.model-download-button:hover { background:#304a39; border-color:#789d85; }
+.model-download-button:focus-visible { outline:2px solid #b7dec9; outline-offset:3px; }
+.model-download-button[aria-disabled="true"] { opacity:.5; cursor:default; pointer-events:none; }
+#download-model-note { color:#8fa797; font-size:9px; line-height:1.5; max-width:230px; }

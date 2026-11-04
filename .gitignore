@@ -37,3 +37,7 @@ Thumbs.db
 
 # Local 3D-viewer update backups
 .viewer-update-backup/
+
+# Public model downloads are deliberate deployable assets (each below 6 MB).
+!website/web_dist/downloads/*.zip
+.model-download-update-backup/

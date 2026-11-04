@@ -1,0 +1,131 @@
+{
+  "format": "policy-manifolds-model-downloads-v1",
+  "models": {
+    "CartPole-v1": {
+      "file": "downloads/CartPole-v1-e1d2b906d3b1.zip",
+      "filename": "CartPole-v1-e1d2b906d3b1.zip",
+      "checkpoint_sha256": "e1d2b906d3b1441f7b38cc4da2f2e690491b9a263da7d897351d6fc876225b45",
+      "algorithm": "PPO",
+      "includes_normalization": false,
+      "bytes": 18122,
+      "bundle_sha256": "2310a5b57046fd80212466d2a9b3b0ab26a55c633aca9a788f7afb0b1c0f3e83"
+    },
+    "Pendulum-v1": {
+      "file": "downloads/Pendulum-v1-04dbb9ac6d9f.zip",
+      "filename": "Pendulum-v1-04dbb9ac6d9f.zip",
+      "checkpoint_sha256": "04dbb9ac6d9fbb1144f574edb0a8d46fc1edb2ff5d9496d23a9a4f9b6041fcb3",
+      "algorithm": "SAC",
+      "includes_normalization": false,
+      "bytes": 151040,
+      "bundle_sha256": "538c862c60874b29bd5f11476e4cd45f3cb6e20de0cf835fc6fb9dc60690f458"
+    },
+    "Acrobot-v1": {
+      "file": "downloads/Acrobot-v1-cd3f727b65d6.zip",
+      "filename": "Acrobot-v1-cd3f727b65d6.zip",
+      "checkpoint_sha256": "cd3f727b65d65d2c458aadcc8e9c383d08e1ffa881c227d15875ebe19a385638",
+      "algorithm": "PPO",
+      "includes_normalization": false,
+      "bytes": 18550,
+      "bundle_sha256": "03f64ec062fb623a5e7fcb906d8103684f13b174c97543fa1b7cfae5057f65f4"
+    },
+    "MountainCar-v0": {
+      "file": "downloads/MountainCar-v0-d4bdc86091fb.zip",
+      "filename": "MountainCar-v0-d4bdc86091fb.zip",
+      "checkpoint_sha256": "d4bdc86091fb138cc9acdca8ceb2b2194ceb10f333c95bebac4386ab2ddfc146",
+      "algorithm": "PPO",
+      "includes_normalization": false,
+      "bytes": 95826,
+      "bundle_sha256": "6d3e09009ad52ea4a1b3b47ec0b79181e225fb61f57247ff2091b1a297be6e35"
+    },
+    "InvertedPendulum-v5": {
+      "file": "downloads/InvertedPendulum-v5-db351d245ad0.zip",
+      "filename": "InvertedPendulum-v5-db351d245ad0.zip",
+      "checkpoint_sha256": "db351d245ad0f121f0ee5ad11c025a8fc99f988f98f7960a0dd0475dec4c8b53",
+      "algorithm": "SAC",
+      "includes_normalization": true,
+      "bytes": 1968911,
+      "bundle_sha256": "49a0655897586581240ef5dce3c7dfee233c57696810854256bfeb38e50ffaab"
+    },
+    "LunarLander-v3": {
+      "file": "downloads/LunarLander-v3-9b3d9212bf67.zip",
+      "filename": "LunarLander-v3-9b3d9212bf67.zip",
+      "checkpoint_sha256": "9b3d9212bf67188d5514a26ac8c5e884c5e6778887813c8ce7eecc0b30ca2647",
+      "algorithm": "PPO",
+      "includes_normalization": false,
+      "bytes": 57196,
+      "bundle_sha256": "df1bab695c0338a773775d8029d5ccd24c2e29b512f85e55933b60741939f6d7"
+    },
+    "HalfCheetah-v5": {
+      "file": "downloads/HalfCheetah-v5-616fb3e4f535.zip",
+      "filename": "HalfCheetah-v5-616fb3e4f535.zip",
+      "checkpoint_sha256": "616fb3e4f535b75fdbaa283b33512cde60cb4f243f87345473e003d9f90db9d2",
+      "algorithm": "SAC",
+      "includes_normalization": true,
+      "bytes": 2150254,
+      "bundle_sha256": "14b0cccebc308f40ecb14c6c876ca230972b88c472902f6b3817b77f7292bf97"
+    },
+    "Hopper-v5": {
+      "file": "downloads/Hopper-v5-7e73a2ffddeb.zip",
+      "filename": "Hopper-v5-7e73a2ffddeb.zip",
+      "checkpoint_sha256": "7e73a2ffddeb7cf219664d433fb393b3d0a0128b2ee473266a36bb1a33d766d1",
+      "algorithm": "SAC",
+      "includes_normalization": true,
+      "bytes": 1836039,
+      "bundle_sha256": "7c30d0899225bc92c31b5e1c371f82ec35b5be4ab670c4a67461f51c2ddbb804"
+    },
+    "Walker2d-v5": {
+      "file": "downloads/Walker2d-v5-175487058012.zip",
+      "filename": "Walker2d-v5-175487058012.zip",
+      "checkpoint_sha256": "175487058012c2ffc53524612fe5b303eab4161ad14b5e7b67f34289184f9a26",
+      "algorithm": "SAC",
+      "includes_normalization": true,
+      "bytes": 1956810,
+      "bundle_sha256": "3d4e0278954d9519c20ee4afe1db20f9612a10f76c3d005b043a28d729fed406"
+    },
+    "Ant-v5": {
+      "file": "downloads/Ant-v5-7dd4b72f18aa.zip",
+      "filename": "Ant-v5-7dd4b72f18aa.zip",
+      "checkpoint_sha256": "7dd4b72f18aaa853329042de641ec7e1b60862405b25e124dc93575db34f4637",
+      "algorithm": "SAC",
+      "includes_normalization": true,
+      "bytes": 2663758,
+      "bundle_sha256": "2c2452e0df64adfee379c8474b54632b420556cb4e6b0b1e53b1b8c26eb613c9"
+    },
+    "Humanoid-v5": {
+      "file": "downloads/Humanoid-v5-6fdc3572c194.zip",
+      "filename": "Humanoid-v5-6fdc3572c194.zip",
+      "checkpoint_sha256": "6fdc3572c194745b522628a85b4a188c6e91f86ea29a2260d9807813a3a5221c",
+      "algorithm": "SAC",
+      "includes_normalization": true,
+      "bytes": 4851749,
+      "bundle_sha256": "7f926f357c9e8e7b1cf2b5c33e54749dcb5c8f8f5ada25b65d9844cb245cb710"
+    },
+    "Swimmer-v5": {
+      "file": "downloads/Swimmer-v5-fac5d9e6d174.zip",
+      "filename": "Swimmer-v5-fac5d9e6d174.zip",
+      "checkpoint_sha256": "fac5d9e6d174b536a77b150dbe118a5d48dd61b6e77680423d17a389030b3d07",
+      "algorithm": "SAC",
+      "includes_normalization": true,
+      "bytes": 1544818,
+      "bundle_sha256": "5a9f49c3fc755054f7be966a6926e8ce254941edcfc5b6b12bb51b0dee4dc5a2"
+    },
+    "Reacher-v5": {
+      "file": "downloads/Reacher-v5-27d1fdae80e8.zip",
+      "filename": "Reacher-v5-27d1fdae80e8.zip",
+      "checkpoint_sha256": "27d1fdae80e846c2e59139c13bafe001e863f968d8d2338c743da6e6f73dd519",
+      "algorithm": "SAC",
+      "includes_normalization": true,
+      "bytes": 2090933,
+      "bundle_sha256": "f2917f82b0f74b7abe8aa70424f74364257ac31fa7bd3711ece265929dc5137a"
+    },
+    "InvertedDoublePendulum-v5": {
+      "file": "downloads/InvertedDoublePendulum-v5-8b2b80ba6ae7.zip",
+      "filename": "InvertedDoublePendulum-v5-8b2b80ba6ae7.zip",
+      "checkpoint_sha256": "8b2b80ba6ae7c631f942cb89444ee6db3c785c404175d9d7488b43f8d410a244",
+      "algorithm": "SAC",
+      "includes_normalization": true,
+      "bytes": 1988867,
+      "bundle_sha256": "6fc22b68d450a072844a6c761aee06f94f4e673f782eacfa993447104d041ea5"
+    }
+  }
+}

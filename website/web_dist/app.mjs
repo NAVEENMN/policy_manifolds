@@ -4,6 +4,7 @@ import {createPolicyLoader} from './policy-loader.mjs';
 import {mujocoRequest, simulationRequest} from './mujoco-client.mjs';
 import {drawSimulationScene} from './simulation-scene.mjs';
 import {Simulation3D} from './simulation-3d.mjs';
+import {createModelDownloads} from './model-downloads.mjs';
 
 const $ = id => document.getElementById(id);
 const algorithmNames = {PPO: 'Proximal Policy Optimization', SAC: 'Soft Actor-Critic'};
@@ -11,6 +12,11 @@ let env, inputShort, inputNames, units;
 const sessions = new Map();
 const policyLoader = createPolicyLoader(environments, readPolicy);
 const {policies, errors: loadErrors, pending: pendingPolicies} = policyLoader;
+const modelDownloads = createModelDownloads(async () => {
+  const response = await fetch('./downloads/manifest.json');
+  if (!response.ok) throw new Error('Model downloads are unavailable.');
+  return response.json();
+});
 let environmentVersion = 0;
 let runtimeSession = null, runtimeSequence = 0, inputPage = 0;
 const INPUT_PAGE_SIZE = 12;
@@ -746,6 +752,32 @@ function wireUI() {
   window.addEventListener('blur', () => { accumulator = 0; lastFrame = 0; });
 }
 
+function clearModelDownload(message = 'Checking trained checkpoint…') {
+  const link = $('download-model');
+  link.removeAttribute('href'); link.removeAttribute('download'); link.removeAttribute('title');
+  link.setAttribute('aria-disabled', 'true'); link.tabIndex = -1;
+  link.setAttribute('aria-label', 'Download model weights');
+  $('download-model-note').textContent = message;
+}
+
+async function updateModelDownload(environment, fingerprint, version) {
+  clearModelDownload();
+  try {
+    const item = await modelDownloads.forPolicy(environment, fingerprint);
+    if (version !== environmentVersion) return;
+    if (!item) { clearModelDownload('Checkpoint unavailable for this loaded policy.'); return; }
+    const link = $('download-model');
+    link.href = './' + item.file; link.download = item.filename;
+    link.setAttribute('aria-disabled', 'false'); link.tabIndex = 0;
+    link.setAttribute('aria-label', `Download model weights for ${environment}`);
+    link.title = 'Original trained checkpoint, portable actor weights, and a runnable inference example.';
+    const size = item.bytes >= 1048576 ? `${(item.bytes / 1048576).toFixed(1)} MB` : `${Math.ceil(item.bytes / 1024)} KB`;
+    $('download-model-note').textContent = `Original trained policy · ZIP ${size}`;
+  } catch (error) {
+    if (version === environmentVersion) clearModelDownload('Download unavailable. Reload to retry.');
+  }
+}
+
 function renderEnvironmentPicker() {
   const status = id => !environments[id] ? ' · coming later'
     : policies.has(id) ? ' · policy loaded'
@@ -816,6 +848,7 @@ async function switchEnvironment(id, force = false) {
   dragging = null; environmentVersion++; runVersion++; stepPending = null; running = false; accumulator = 0;
   const version = environmentVersion;
   env = environments[id]; original = policies.get(id); model = null; live = null; baseline = null;
+  clearModelDownload();
   $('scene-3d').hidden = true; $('scene').hidden = false; $('scene-view-controls').hidden = true;
   history.replaceState(null, '', '#' + id);
   runtimeReady = !env.remote; $('runtime-notice').hidden = true;
@@ -841,9 +874,11 @@ async function switchEnvironment(id, force = false) {
   showPolicyAvailability(!!original);
   if (!original) {
     undoStack = []; redoStack = [];
+    clearModelDownload('Load a trained policy to download its weights.');
     $('missing-detail').textContent = loadErrors.has(id) ? `Could not load this actor: ${loadErrors.get(id)}` : 'The trained model is not in this local app yet. Load its exported actor JSON to run the simulation and edit its curves.';
     return;
   }
+  void updateModelDownload(env.name, original.sha256, version);
   if (env.session) {
     const labels = original.observationLabels || env.inputNames;
     env.inputNames = labels.map(cleanLabel); env.observationNames = env.inputNames;

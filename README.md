@@ -20,6 +20,15 @@ KAN policies replace standard MLP layers with learnable B-spline activations on 
 | LunarLander-v3 | 1,188 | 269 | 200 | 4,996 | 4.2x |
 | Humanoid-v5 | 8,437 | 6,194 | 6,000 | 159,505 | 19x |
 
+## Download trained policies
+
+In the [live demo](https://policymanifolds.com), select an environment and click
+**Download model weights** beneath the training algorithm. Each download contains
+the original checkpoint, portable weights, required normalization, and a runnable
+inference example. See [website instructions](website/README.md) for local use and
+inference reproduction. Downloads match the checkpoint shown in the demo, which
+may differ from the best result reported above.
+
 ## Quick Start
 
 ```bash

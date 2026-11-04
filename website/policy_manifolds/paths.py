@@ -1,7 +1,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MODELS = ROOT / 'models'
+MODELS = ROOT.parent / 'models'
 WEB = ROOT / 'web_dist'
 ENVIRONMENTS = {
     'CartPole-v1': {'algorithm': 'PPO', 'widths': [2, 2], 'grid': 5, 'steps': 100_000, 'target': 499., 'file': 'model.json'},
