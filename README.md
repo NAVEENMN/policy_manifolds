@@ -2,23 +2,30 @@
 
 Interpretable reinforcement learning with minimal Kolmogorov-Arnold Network (KAN) policies.
 
-KAN policies replace standard MLP layers with learnable B-spline activations on each edge. The result: controllers with 22 to 8,437 parameters that solve standard benchmarks, versus the 5,000 to 160,000 parameters typical of MLP policies.
+KAN policies replace standard MLP layers with learnable B-spline activations on each edge. The result: controllers with 22 to 3,531 parameters that solve standard benchmarks, versus the 5,000 to 160,000 parameters typical of MLP policies.
 
 **Live demo**: [policymanifolds.com](https://policymanifolds.com)
 
 ## Results
 
-| Environment | KAN Params | Score | Target | MLP Params | Reduction |
-|---|---:|---:|---:|---:|---:|
-| InvertedPendulum-v5 | 22 | 1,000 | 950 | - | - |
-| Pendulum-v1 | 26 | -185 | -200 | 8,963 (fails) | - |
-| InvertedDblPendulum-v5 | 47 | 9,360 | 9,100 | - | - |
-| Acrobot-v1 | 81 | -84 | -100 | 29 | 0.4x |
-| HalfCheetah-v5 | 97 | 7,582 | 4,800 | 71,942 | 742x |
-| CartPole-v1 | 114 | 500 | 500 | 386 | 3.4x |
-| MountainCar-v0 | 747 | -101 | -110 | 8,964 (fails) | - |
-| LunarLander-v3 | 1,188 | 269 | 200 | 4,996 | 4.2x |
-| Humanoid-v5 | 8,437 | 6,194 | 6,000 | 159,505 | 19x |
+| Environment | Architecture | Grid | KAN Params | Score | Target |
+|---|---|---:|---:|---:|---:|
+| InvertedPendulum-v5 | 4 → 1 | 1 | 22 | 1,000 | 950 |
+| Pendulum-v1 | 3 → 1 → 1 | 2 | 26 | -185 | -200 |
+| InvertedDblPendulum-v5 | 9 → 1 | 1 | 47 | 9,360 | 9,100 |
+| HalfCheetah-v5 | 17 → 1 | 1 | 97 | 4,426 | 4,800 |
+| Reacher-v5 | 10 → 2 | 1 | 106 | -5.7 | -3.75 |
+| CartPole-v1 | 4 → 2 → 2 | 5 | 114 | 500 | 500 |
+| Acrobot-v1 | 6 → 2 | 5 | 117 | -84 | -100 |
+| Hopper-v5 | 11 → 2 | 2 | 141 | 3,428 | 3,800 |
+| Swimmer-v5 | 8 → 2 | 5 | 150 | 116 | 360 |
+| Walker2d-v5 | 17 → 2 | 5 | 324 | 4,205 | 4,000 |
+| LunarLander-v3 | 8 → 8 → 8 | 5 | 1,188 | 269 | 200 |
+| Ant-v5 | 105 → 2 | 2 | 1,284 | 2,959 | 6,000 |
+| MountainCar-v0 | 2 → 16 → 16 | 5 | 2,643 | -101 | -110 |
+| Humanoid-v5 | 348 → 2 | 1 | 3,531 | 5,534 | 6,000 |
+
+Scores are from deployed demo checkpoints. A linear action head follows the KAN layers (not counted in the architecture column but included in parameter counts). Classic Control scores without embedded metadata are from the original training evaluation.
 
 ## Download trained policies
 
@@ -26,8 +33,7 @@ In the [live demo](https://policymanifolds.com), select an environment and click
 **Download model weights** beneath the training algorithm. Each download contains
 the original checkpoint, portable weights, required normalization, and a runnable
 inference example. See [website instructions](website/README.md) for local use and
-inference reproduction. Downloads match the checkpoint shown in the demo, which
-may differ from the best result reported above.
+inference reproduction.
 
 ## Quick Start
 

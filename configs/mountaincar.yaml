@@ -1,9 +1,9 @@
-# MountainCar-v0: 2 obs -> 8 hidden -> 8 latent -> Discrete(3)
+# MountainCar-v0: 2 obs -> 16 hidden -> 16 latent -> Discrete(3)
 environment: MountainCar-v0
 algorithm: PPO
-architecture: [2, 8, 8]
+architecture: [2, 16, 16]
 grid_size: 5
-actor_params: 747
+actor_params: 2643
 target: -110
 training_steps: 1_000_000
 learning_rate: 0.0003

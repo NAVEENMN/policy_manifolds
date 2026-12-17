@@ -12,4 +12,4 @@ batch_size: 256
 gamma: 0.99
 tau: 0.005
 critic: [256, 256]
-result: 7582
+result: 4426.1

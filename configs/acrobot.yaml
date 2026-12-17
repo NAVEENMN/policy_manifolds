@@ -2,8 +2,8 @@
 environment: Acrobot-v1
 algorithm: PPO
 architecture: [6, 2]
-grid_size: 2
-actor_params: 81
+grid_size: 5
+actor_params: 117
 target: -100
 training_steps: 500_000
 learning_rate: 0.0003

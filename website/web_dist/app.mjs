@@ -22,7 +22,10 @@ let runtimeSession = null, runtimeSequence = 0, inputPage = 0;
 const INPUT_PAGE_SIZE = 12;
 const cleanLabel = value => String(value).replace(/[<>&\"']/g, '').slice(0, 100);
 let runVersion = 0, stepPending = null, runtimeReady = true;
-const MINT = '#b7dec9', DIM = '#70877a', GRID = '#2a3b30', ORANGE = '#e2b08d';
+const darkPalette = {mint:'#a9d9bd',dim:'#70877a',grid:'#2a3b30',orange:'#e2b08d',edge:'#3c5945',edgeGhost:'#8a9d90',bg:'#13151a',cart:'#335c41',cartStroke:'#a5d5b4',cartFill:'#335c41',wheel:'#a3cbb0',pivot:'#1b3524',pivotStroke:'#b8dbc1',bob:'#b7dec9',bobGhost:'#53705e',torqueArc:'#e2b08d',groundFill:'#23372a',gridLine:'#26392d',gridDash:'#48634f',gridAxis:'#6a8d73',gridText:'#789482',histFill:'#a9d9bd08',histLine:'#5a8066',histText:'#96b4a1',dotFill:'#a9d9bd',dotGhost:'#7e9787',tipOk:'#deeedf',flagFill:'#a9d9bd',terrainFill:'#23372a',carFill:'#2d4c38',terrainLine:'#78a788',mtnGoalDash:'#4b6456',mtnGoalText:'#6a9078',compare:'#93ad9c',baseLine:'#6b8473'};
+const lightPalette = {mint:'#2859C5',dim:'#7888A0',grid:'#D8E0EE',orange:'#C07A3A',edge:'#A0B0C8',edgeGhost:'#4A5A70',bg:'#D8E0EE',cart:'#C8D4E4',cartStroke:'#2859C5',cartFill:'#D8E0EE',wheel:'#4A5A70',pivot:'#E0E8F4',pivotStroke:'#4A5A70',bob:'#2859C5',bobGhost:'#A0B0C8',torqueArc:'#C07A3A',groundFill:'#C8D4E4',gridLine:'#C8D4E4',gridDash:'#A0B0C8',gridAxis:'#7888A0',gridText:'#4A5A70',histFill:'#2859C508',histLine:'#7888A0',histText:'#4A5A70',dotFill:'#2859C5',dotGhost:'#A0B0C8',tipOk:'#0F1720',flagFill:'#2859C5',terrainFill:'#C8D4E4',carFill:'#C8D4E4',terrainLine:'#7888A0',mtnGoalDash:'#A0B0C8',mtnGoalText:'#4A5A70',compare:'#4A5A70',baseLine:'#7888A0'};
+function C() { return document.documentElement.dataset.theme === 'light' ? lightPalette : darkPalette; }
+const MINT = '#a9d9bd', DIM = '#70877a', GRID = '#2a3b30', ORANGE = '#e2b08d';
 let original, model, edges, selected = {l: 0, i: 2, o: 0}, point = 3;
 let undoStack = [], redoStack = [], revision = 0, dragging = null;
 let running = false, episode = 1, live, baseline, samples = [], baseSamples = [];
@@ -111,11 +114,11 @@ function renderEditor() {
   }
   const axisLabel = selected.l === 0 ? inputNames[selected.i] + (inputNames[selected.i].includes('(normalized)') && units[selected.i] === 'normalized' ? '' : ' (' + units[selected.i] + ')') : 'Hidden activation h' + (selected.i + 1);
   html += `<text x="254" y="275" text-anchor="middle" fill="${DIM}" font-size="9">${axisLabel}</text>`;
-  html += `<g clip-path="url(#plot-clip)"><path d="M${sx(0)},18V242 M48,${sy(0)}H461" stroke="#45604d" stroke-width=".8" fill="none"/>`;
+  html += `<g clip-path="url(#plot-clip)"><path d="M${sx(0)},18V242 M48,${sy(0)}H461" stroke="${C().gridAxis}" stroke-width=".8" fill="none"/>`;
   const cx = k => a.gridStart + (k + 2) / a.invH;
-  html += `<path d="${selectedCoefficients().map((c, k) => `${k ? 'L' : 'M'}${sx(cx(k))},${sy(c)}`).join(' ')}" stroke="#6f968044" fill="none" stroke-dasharray="3 4"/>`;
-  html += `<path d="${curvePath(b, selected, sx, sy, view.xmin, view.xmax)}" stroke="#8a9d90" stroke-width="1.4" fill="none" stroke-dasharray="5 4"/>`;
-  html += `<path d="${curvePath(a, selected, sx, sy, view.xmin, view.xmax)}" stroke="${MINT}" stroke-width="2.3" fill="none"/>`;
+  html += `<path d="${selectedCoefficients().map((c, k) => `${k ? 'L' : 'M'}${sx(cx(k))},${sy(c)}`).join(' ')}" stroke="${C().edgeGhost}44" fill="none" stroke-dasharray="3 4"/>`;
+  html += `<path d="${curvePath(b, selected, sx, sy, view.xmin, view.xmax)}" stroke="${C().edgeGhost}" stroke-width="1.4" fill="none" stroke-dasharray="5 4"/>`;
+  html += `<path d="${curvePath(a, selected, sx, sy, view.xmin, view.xmax)}" stroke="${C().mint}" stroke-width="2.3" fill="none"/>`;
   html += '<g id="live-marker"></g></g>';
   selectedCoefficients().forEach((c, k) => {
     const x = sx(cx(k)), y = clamp(sy(c), 19, 241);
@@ -135,7 +138,7 @@ function updateMarker() {
     const px = x < view.xmin ? 50 : 459;
     marker.innerHTML = `<text x="${px}" y="32" text-anchor="${x < view.xmin ? 'start' : 'end'}" fill="${ORANGE}" font-size="9">Input ${x.toFixed(2)} outside view</text>`;
   } else {
-    marker.innerHTML = `<path d="M${sx(x)},18V242" stroke="${MINT}" stroke-opacity=".15"/><circle cx="${sx(x)}" cy="${sy(y)}" r="4" fill="${MINT}" stroke="#15231a" stroke-width="2"/>`;
+    marker.innerHTML = `<path d="M${sx(x)},18V242" stroke="${C().mint}" stroke-opacity=".15"/><circle cx="${sx(x)}" cy="${sy(y)}" r="4" fill="${C().mint}" stroke="${C().bg}" stroke-width="2"/>`;
   }
 }
 function syncPointInputs() {
@@ -162,7 +165,7 @@ function renderCards() {
       const low = Math.min(0, ...ys), high = Math.max(0, ...ys), range = Math.max(.1, high - low);
       const mx = x => 3 + (x + 1.5) / 3 * 88, my = y => 35 - (y - low) / range * 28;
       const active = selected.l === e.l && selected.i === e.i && selected.o === e.o;
-      return `<button class="edge-card" data-edge="${e.id}" aria-label="Edit ${label(e)}" aria-pressed="${active}"><span class="edge-name">${label(e, true)}</span>${edgeChanged(e) ? '<i class="changed"></i>' : ''}<svg viewBox="0 0 94 40" aria-hidden="true"><path d="M3,${my(0)}H91" stroke="#3a4b3f" stroke-width=".5"/><path d="${curvePath(b, e, mx, my, -1.5, 1.5, 50)}" stroke="#75877b" fill="none" stroke-dasharray="2 3" stroke-width=".8"/><path d="${curvePath(a, e, mx, my, -1.5, 1.5, 50)}" stroke="${active ? '#d3eddd' : '#94b79f'}" fill="none" stroke-width="1.4"/></svg></button>`;
+      return `<button class="edge-card" data-edge="${e.id}" aria-label="Edit ${label(e)}" aria-pressed="${active}"><span class="edge-name">${label(e, true)}</span>${edgeChanged(e) ? '<i class="changed"></i>' : ''}<svg viewBox="0 0 94 40" aria-hidden="true"><path d="M3,${my(0)}H91" stroke="${C().edge}" stroke-width=".5"/><path d="${curvePath(b, e, mx, my, -1.5, 1.5, 50)}" stroke="${C().edgeGhost}" fill="none" stroke-dasharray="2 3" stroke-width=".8"/><path d="${curvePath(a, e, mx, my, -1.5, 1.5, 50)}" stroke="${active ? C().tipOk : C().compare}" fill="none" stroke-width="1.4"/></svg></button>`;
     }).join('');
   }
 }
@@ -189,11 +192,11 @@ function renderNetwork() {
     const y1 = ys1.get(e.i), y2 = ys2.get(e.o);
     const active = selected.l === e.l && selected.i === e.i && selected.o === e.o;
     const path = `M${x1 + 10},${y1}C${x1 + 45},${y1} ${x2 - 45},${y2} ${x2 - 10},${y2}`;
-    html += `<g class="network-edge" data-edge="${e.id}" role="button" tabindex="0" aria-label="Select ${label(e)}"><path d="${path}" fill="none" stroke="transparent" stroke-width="12"/><path d="${path}" fill="none" stroke="${active ? MINT : edgeChanged(e) ? ORANGE : '#3c5945'}" stroke-width="${active ? 2.3 : 1.1}"/></g>`;
+    html += `<g class="network-edge${active ? ' active' : ''}" data-edge="${e.id}" role="button" tabindex="0" aria-label="Select ${label(e)}"><path d="${path}" fill="none" stroke="transparent" stroke-width="12"/><path d="${path}" fill="none" stroke="${active ? C().mint : edgeChanged(e) ? C().orange : C().edge}" stroke-width="${active ? 2.3 : 1.1}"${active ? ' stroke-dasharray="6 4"' : ''}/></g>`;
   }
   coords.forEach(([x, ys], l) => ys.forEach((y, i) => {
     const radius = ys.size > 8 ? 8 : 13;
-    html += `<circle cx="${x}" cy="${y}" r="${radius}" fill="#21382a" stroke="#63846c" stroke-width="1"/><text x="${x}" y="${y + 3}" text-anchor="middle" fill="#c4ddcb" font-size="${ys.size > 8 || l === 0 && inputShort[i].length > 3 ? 6 : 9}">${l === 0 ? inputShort[i] : nodeLabel(l, i)}</text>`;
+    html += `<circle cx="${x}" cy="${y}" r="${radius}" fill="${C().cartFill}" stroke="${C().gridAxis}" stroke-width="1"/><text x="${x}" y="${y + 3}" text-anchor="middle" fill="${C().tipOk}" font-size="${ys.size > 8 || l === 0 && inputShort[i].length > 3 ? 6 : 9}">${l === 0 ? inputShort[i] : nodeLabel(l, i)}</text>`;
   }));
   $('network').innerHTML = html;
 }
@@ -293,7 +296,7 @@ function setRunning(value) {
   accumulator = 0;
   $('play').textContent = running ? 'Ⅱ Pause' : '▶ Run policy';
   $('run-status').textContent = running ? 'Live simulation' : live?.done ? 'Episode finished' : 'Paused · edit freely';
-  $('run-dot').style.background = running ? MINT : '#6e8776';
+  $('run-dot').style.background = running ? C().mint : C().dim;
 }
 function updateStats() {
   if (!live) return;
@@ -321,7 +324,7 @@ function updateStats() {
     });
     const delta = Math.max(...next.action.map((v, i) => Math.abs(v - orig.action[i])));
     $('decision-comparison').textContent = `Largest control change: ${delta.toFixed(3)}`;
-    $('decision-comparison').style.color = delta < .001 ? '#93ad9c' : ORANGE;
+    $('decision-comparison').style.color = delta < .001 ? C().compare : C().orange;
   } else if (continuous) {
     const limit = model.torqueLimit, unit = env.controlUnit;
     $('prob-left').textContent = `${next.action >= 0 ? '+' : ''}${next.action.toFixed(3)} ${unit}`;
@@ -331,7 +334,7 @@ function updateStats() {
     $('baseline-prob').style.left = `${(orig.action + limit) / (2 * limit) * 100}%`;
     const delta = next.action - orig.action;
     $('decision-comparison').textContent = `Δ ${env.controlName} ${delta >= 0 ? '+' : ''}${delta.toFixed(3)} ${unit} at this state`;
-    $('decision-comparison').style.color = Math.abs(delta) < .001 ? '#93ad9c' : ORANGE;
+    $('decision-comparison').style.color = Math.abs(delta) < .001 ? C().compare : C().orange;
   } else if (env.actions.length > 2) {
     next.probabilities.forEach((probability, i) => {
       $('action-prob-' + i).textContent = (probability * 100).toFixed(1) + '%';
@@ -341,14 +344,14 @@ function updateStats() {
       $('action-row-' + i).setAttribute('aria-label', `${env.actions[i]}: ${(probability * 100).toFixed(1)} percent${next.action === i ? ', selected' : ''}`);
     });
     $('decision-comparison').textContent = next.action === orig.action ? 'Original agrees at this state' : 'Action changed at this state';
-    $('decision-comparison').style.color = next.action === orig.action ? '#93ad9c' : ORANGE;
+    $('decision-comparison').style.color = next.action === orig.action ? C().compare : C().orange;
   } else {
     $('prob-left').textContent = `${((1 - next.pRight) * 100).toFixed(1)}%`;
     $('prob-right').textContent = `${(next.pRight * 100).toFixed(1)}%`;
     fill.style.left = '0'; fill.style.width = `${(1 - next.pRight) * 100}%`;
     $('baseline-prob').style.left = `${(1 - orig.pRight) * 100}%`;
     $('decision-comparison').textContent = next.action === orig.action ? 'Original agrees at this state' : 'Action changed at this state';
-    $('decision-comparison').style.color = next.action === orig.action ? '#93ad9c' : ORANGE;
+    $('decision-comparison').style.color = next.action === orig.action ? C().compare : C().orange;
   }
 }
 function canvasContext(id) {
@@ -392,14 +395,14 @@ function drawScene() {
   ctx.clearRect(0, 0, w, h);
   const inverted = env.id === 'invertedpendulum';
   const ground = h * .69, unit = (w - 56) / (inverted ? 2.8 : 5.6), cartW = Math.max(32, unit * (inverted ? .3 : .52)), cartH = 21;
-  ctx.strokeStyle = '#26392d'; ctx.lineWidth = .5;
+  ctx.strokeStyle = C().gridLine; ctx.lineWidth = .5;
   for (let x = w / 2 % 28; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h - 36); ctx.stroke(); }
   for (let y = 8; y < h - 36; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-  ctx.setLineDash([3, 5]); ctx.strokeStyle = '#48634f';
+  ctx.setLineDash([3, 5]); ctx.strokeStyle = C().gridDash;
   for (const value of (inverted ? [-1, 1] : [-2.4, 2.4])) { const x = w / 2 + unit * value; ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x, ground + 15); ctx.stroke(); }
-  ctx.setLineDash([]); ctx.strokeStyle = '#6a8d73'; ctx.lineWidth = 1;
+  ctx.setLineDash([]); ctx.strokeStyle = C().gridAxis; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(17, ground + cartH / 2 + 7); ctx.lineTo(w - 17, ground + cartH / 2 + 7); ctx.stroke();
-  ctx.font = '9px ui-monospace, monospace'; ctx.fillStyle = '#789482'; ctx.textAlign = 'center';
+  ctx.font = '9px ui-monospace, monospace'; ctx.fillStyle = C().gridText; ctx.textAlign = 'center';
   for (const value of (inverted ? [-1, -.5, 0, .5, 1] : [-2.4, -1.2, 0, 1.2, 2.4])) {
     const x = w / 2 + unit * value;
     ctx.fillText(`${value === 0 ? '0' : value.toFixed(1)} m`, x, ground + 37);
@@ -410,15 +413,15 @@ function drawScene() {
     const angle = env.angle(run.state);
     const pole = Math.min(h * .51, unit * (inverted ? .6 : 1.55)), tx = x + Math.sin(angle) * pole, ty = y - Math.cos(angle) * pole;
     ctx.save(); ctx.globalAlpha = ghost ? .48 : 1;
-    ctx.lineWidth = ghost ? 2 : 6; ctx.strokeStyle = ghost ? '#95a99a' : run.failed ? '#e0ae8d' : MINT;
+    ctx.lineWidth = ghost ? 2 : 6; ctx.strokeStyle = ghost ? C().edgeGhost : run.failed ? C().orange : C().mint;
     ctx.setLineDash(ghost ? [5, 5] : []); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke();
     ctx.lineWidth = 1.5;
-    ctx.fillStyle = ghost ? '#425d4955' : '#335c41'; ctx.strokeStyle = ghost ? '#9cb8a5' : '#a5d5b4';
+    ctx.fillStyle = ghost ? C().bobGhost + '55' : C().cartFill; ctx.strokeStyle = ghost ? C().edgeGhost : C().cartStroke;
     ctx.beginPath(); ctx.roundRect(x - cartW / 2, y - cartH / 2, cartW, cartH, 5); ctx.fill(); ctx.stroke();
     ctx.setLineDash([]);
-    for (const dx of [-cartW * .31, cartW * .31]) { ctx.fillStyle = ghost ? '#708978' : '#a3cbb0'; ctx.beginPath(); ctx.arc(x + dx, y + cartH / 2 + 3, 4, 0, Math.PI * 2); ctx.fill(); }
-    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fillStyle = '#1b3524'; ctx.fill(); ctx.strokeStyle = '#b8dbc1'; ctx.stroke();
-    if (!ghost) { ctx.beginPath(); ctx.arc(tx, ty, 4, 0, Math.PI * 2); ctx.fillStyle = run.failed ? ORANGE : '#deeedf'; ctx.fill(); }
+    for (const dx of [-cartW * .31, cartW * .31]) { ctx.fillStyle = ghost ? C().dim : C().wheel; ctx.beginPath(); ctx.arc(x + dx, y + cartH / 2 + 3, 4, 0, Math.PI * 2); ctx.fill(); }
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fillStyle = C().pivot; ctx.fill(); ctx.strokeStyle = C().pivotStroke; ctx.stroke();
+    if (!ghost) { ctx.beginPath(); ctx.arc(tx, ty, 4, 0, Math.PI * 2); ctx.fillStyle = run.failed ? C().orange : C().tipOk; ctx.fill(); }
     ctx.restore();
   }
   if ($('ghost').checked) cart(baseline, true);
@@ -427,7 +430,7 @@ function drawScene() {
     const action = infer(model, env.observe(live.state)).action;
     const direction = inverted ? Math.sign(action) : action === 1 ? 1 : -1;
     const x = w / 2 + unit * live.state[0], y = ground + 65;
-    ctx.strokeStyle = '#88b599'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = C().gridAxis; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(x - direction * 9, y); ctx.lineTo(x + direction * 15, y); ctx.lineTo(x + direction * 10, y - 4); ctx.moveTo(x + direction * 15, y); ctx.lineTo(x + direction * 10, y + 4); ctx.stroke();
   }
 }
@@ -435,27 +438,27 @@ function drawPendulum() {
   const {ctx, w, h} = canvasContext('scene');
   ctx.clearRect(0, 0, w, h);
   const cx = w / 2, cy = h * .48, radius = Math.min(h * .34, w * .29);
-  ctx.strokeStyle = '#26392d'; ctx.lineWidth = .5;
+  ctx.strokeStyle = C().gridLine; ctx.lineWidth = .5;
   for (let x = cx % 28; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h - 36); ctx.stroke(); }
   for (let y = 8; y < h - 36; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-  ctx.fillStyle = '#81b79512'; ctx.strokeStyle = '#557760'; ctx.setLineDash([3, 5]);
+  ctx.fillStyle = C().histFill; ctx.strokeStyle = C().gridDash; ctx.setLineDash([3, 5]);
   ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, radius + 15, -Math.PI / 2 - Math.PI / 12, -Math.PI / 2 + Math.PI / 12); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.arc(cx, cy, radius, 0, 2 * Math.PI); ctx.strokeStyle = '#3e5847'; ctx.stroke(); ctx.setLineDash([]);
-  ctx.font = '9px ui-monospace, monospace'; ctx.textAlign = 'left'; ctx.fillStyle = '#789482';
+  ctx.beginPath(); ctx.arc(cx, cy, radius, 0, 2 * Math.PI); ctx.strokeStyle = C().gridLine; ctx.stroke(); ctx.setLineDash([]);
+  ctx.font = '9px ui-monospace, monospace'; ctx.textAlign = 'left'; ctx.fillStyle = C().gridText;
   ctx.fillText('UPRIGHT TARGET', 18, 24);
   ctx.fillText(`${live.steps} / 200 steps`, 18, 40);
   function rod(run, ghost) {
     // The positive angle and torque direction matches Gymnasium's rendering.
     const x = cx - Math.sin(run.state[0]) * radius, y = cy - Math.cos(run.state[0]) * radius;
-    ctx.save(); ctx.globalAlpha = ghost ? .45 : 1; ctx.strokeStyle = ghost ? '#9bb4a3' : MINT;
+    ctx.save(); ctx.globalAlpha = ghost ? .45 : 1; ctx.strokeStyle = ghost ? C().edgeGhost : C().mint;
     ctx.lineWidth = ghost ? 3 : 6; ctx.setLineDash(ghost ? [5, 5] : []);
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]);
-    ctx.beginPath(); ctx.arc(x, y, ghost ? 9 : 11, 0, Math.PI * 2); ctx.fillStyle = ghost ? '#53705e' : '#b7dec9'; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, ghost ? 9 : 11, 0, Math.PI * 2); ctx.fillStyle = ghost ? C().bobGhost : C().bob; ctx.fill();
     ctx.restore();
   }
   if ($('ghost').checked) rod(baseline, true);
   rod(live, false);
-  ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fillStyle = '#1d3526'; ctx.fill(); ctx.strokeStyle = '#a0caae'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fillStyle = C().pivot; ctx.fill(); ctx.strokeStyle = C().pivotStroke; ctx.lineWidth = 2; ctx.stroke();
   const torque = infer(model, env.observe(live.state)).action;
   if (!live.done && Math.abs(torque) > .02) {
     const start = .65, end = start - torque / 2 * Math.PI * .9, r = 28;
@@ -468,27 +471,27 @@ function drawPendulum() {
 function drawAcrobot() {
   const {ctx, w, h} = canvasContext('scene'); ctx.clearRect(0, 0, w, h);
   const unit = Math.min((h - 60) / 4.5, (w - 60) / 4.5), cx = w / 2, cy = (h - 30) / 2;
-  ctx.fillStyle = '#a9d9bd08'; ctx.fillRect(16, 10, w - 32, cy - unit - 10);
-  ctx.strokeStyle = '#5a8066'; ctx.setLineDash([4, 5]); ctx.lineWidth = 1;
+  ctx.fillStyle = C().histFill; ctx.fillRect(16, 10, w - 32, cy - unit - 10);
+  ctx.strokeStyle = C().gridDash; ctx.setLineDash([4, 5]); ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(16, cy - unit); ctx.lineTo(w - 16, cy - unit); ctx.stroke(); ctx.setLineDash([]);
-  ctx.font = '9px ui-monospace, monospace'; ctx.fillStyle = '#96b4a1';
+  ctx.font = '9px ui-monospace, monospace'; ctx.fillStyle = C().histText;
   ctx.fillText('GOAL: TIP ABOVE +1 m', 18, cy - unit - 10);
   function links(run, ghost) {
     const [a, b] = run.state;
     const x1 = cx + Math.sin(a) * unit, y1 = cy + Math.cos(a) * unit;
     const x2 = x1 + Math.sin(a + b) * unit, y2 = y1 + Math.cos(a + b) * unit;
     ctx.save(); ctx.globalAlpha = ghost ? .45 : 1; ctx.lineCap = 'round';
-    ctx.strokeStyle = ghost ? '#9bb4a3' : MINT; ctx.lineWidth = ghost ? 2 : 6; ctx.setLineDash(ghost ? [4, 5] : []);
+    ctx.strokeStyle = ghost ? C().edgeGhost : C().mint; ctx.lineWidth = ghost ? 2 : 6; ctx.setLineDash(ghost ? [4, 5] : []);
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
     for (const [x, y] of [[cx, cy], [x1, y1], [x2, y2]]) {
-      ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fillStyle = ghost ? '#7e9787' : '#273e30'; ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fillStyle = ghost ? C().dotGhost : C().cartFill; ctx.fill(); ctx.lineWidth = 1.5; ctx.stroke();
     }
-    if (!ghost) { ctx.fillStyle = run.success ? MINT : ORANGE; ctx.beginPath(); ctx.arc(x2, y2, 3, 0, 2 * Math.PI); ctx.fill(); }
+    if (!ghost) { ctx.fillStyle = run.success ? C().mint : C().orange; ctx.beginPath(); ctx.arc(x2, y2, 3, 0, 2 * Math.PI); ctx.fill(); }
     ctx.restore();
   }
   if ($('ghost').checked) links(baseline, true);
   links(live, false);
-  ctx.fillStyle = '#789482'; ctx.fillText(`${live.steps} / ${env.limit} steps`, 18, h - 40);
+  ctx.fillStyle = C().gridText; ctx.fillText(`${live.steps} / ${env.limit} steps`, 18, h - 40);
 }
 
 function drawMountainCar() {
@@ -497,24 +500,24 @@ function drawMountainCar() {
   const py = x => h * .74 - (Math.sin(3 * x) * .45 + .55) * h * .46;
   ctx.beginPath(); ctx.moveTo(px(-1.2), h - 37);
   for (let k = 0; k <= 150; k++) { const x = -1.2 + k / 150 * 1.8; ctx.lineTo(px(x), py(x)); }
-  ctx.lineTo(px(.6), h - 37); ctx.closePath(); ctx.fillStyle = '#23372a'; ctx.fill();
+  ctx.lineTo(px(.6), h - 37); ctx.closePath(); ctx.fillStyle = C().terrainFill; ctx.fill();
   ctx.beginPath();
   for (let k = 0; k <= 150; k++) { const x = -1.2 + k / 150 * 1.8; k ? ctx.lineTo(px(x), py(x)) : ctx.moveTo(px(x), py(x)); }
-  ctx.strokeStyle = '#668770'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.strokeStyle = C().terrainLine; ctx.lineWidth = 1.5; ctx.stroke();
   const goalX = px(.5), goalY = py(.5);
-  ctx.strokeStyle = MINT; ctx.beginPath(); ctx.moveTo(goalX, goalY); ctx.lineTo(goalX, goalY - 37); ctx.stroke();
-  ctx.fillStyle = MINT; ctx.beginPath(); ctx.moveTo(goalX, goalY - 37); ctx.lineTo(goalX + 18, goalY - 31); ctx.lineTo(goalX, goalY - 25); ctx.fill();
+  ctx.strokeStyle = C().mint; ctx.beginPath(); ctx.moveTo(goalX, goalY); ctx.lineTo(goalX, goalY - 37); ctx.stroke();
+  ctx.fillStyle = C().flagFill; ctx.beginPath(); ctx.moveTo(goalX, goalY - 37); ctx.lineTo(goalX + 18, goalY - 31); ctx.lineTo(goalX, goalY - 25); ctx.fill();
   function car(run, ghost) {
     const x = run.state[0], slope = -1.35 * Math.cos(3 * x) * h * .46 / ((w - 48) / 1.8);
     ctx.save(); ctx.translate(px(x), py(x)); ctx.rotate(Math.atan(slope)); ctx.globalAlpha = ghost ? .45 : 1;
-    ctx.setLineDash(ghost ? [3, 3] : []); ctx.fillStyle = ghost ? '#637d6b44' : '#335c41'; ctx.strokeStyle = ghost ? '#a0b5a7' : MINT; ctx.lineWidth = 1.5;
+    ctx.setLineDash(ghost ? [3, 3] : []); ctx.fillStyle = ghost ? C().bobGhost + '44' : C().carFill; ctx.strokeStyle = ghost ? C().edgeGhost : C().mint; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.roundRect(-14, -17, 28, 12, 3); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
-    for (const dx of [-8, 8]) { ctx.beginPath(); ctx.arc(dx, -4, 3, 0, Math.PI * 2); ctx.fillStyle = ghost ? '#849c8c' : '#c7e1d1'; ctx.fill(); }
+    for (const dx of [-8, 8]) { ctx.beginPath(); ctx.arc(dx, -4, 3, 0, Math.PI * 2); ctx.fillStyle = ghost ? C().dim : C().wheel; ctx.fill(); }
     ctx.restore();
   }
   if ($('ghost').checked) car(baseline, true);
   car(live, false);
-  ctx.font = '9px ui-monospace, monospace'; ctx.fillStyle = '#789482'; ctx.textAlign = 'left';
+  ctx.font = '9px ui-monospace, monospace'; ctx.fillStyle = C().gridText; ctx.textAlign = 'left';
   ctx.fillText(`GOAL: x ≥ 0.5 m · ${live.steps} / 200 steps`, 18, 25);
   ctx.textAlign = 'center'; for (const x of [-1.2, -.6, 0, .5]) ctx.fillText(`${x.toFixed(1)} m`, px(x), h - 42);
 }
@@ -528,13 +531,13 @@ function drawHistory() {
   const ticks = env.session ? [low, (low+high)/2, high] : env.plotTicks;
   const x = i => 28 + i / env.limit * (w - 35), y = a => h - 5 - (a - low) / (high - low) * (h - 10);
   ctx.font = '8px ui-monospace, monospace'; ctx.textAlign = 'left';
-  if (pendulum) { ctx.fillStyle = '#81b79516'; ctx.fillRect(28, y(15), w - 28, y(-15) - y(15)); }
+  if (pendulum) { ctx.fillStyle = C().histFill; ctx.fillRect(28, y(15), w - 28, y(-15) - y(15)); }
   for (const value of ticks) {
     const py = y(value);
-    ctx.strokeStyle = value === 0 ? '#354c3d' : '#775e445c'; ctx.lineWidth = .7; ctx.setLineDash(value === 0 ? [] : [4, 5]);
-    ctx.beginPath(); ctx.moveTo(27, py); ctx.lineTo(w, py); ctx.stroke(); ctx.fillStyle = '#789180'; ctx.fillText(env.session ? value.toFixed(2) : String(value), 0, py + 3);
+    ctx.strokeStyle = value === 0 ? C().gridDash : C().gridDash + '5c'; ctx.lineWidth = .7; ctx.setLineDash(value === 0 ? [] : [4, 5]);
+    ctx.beginPath(); ctx.moveTo(27, py); ctx.lineTo(w, py); ctx.stroke(); ctx.fillStyle = C().gridText; ctx.fillText(env.session ? value.toFixed(2) : String(value), 0, py + 3);
   }
-  for (const [trace, color, dash] of [[baseSamples, '#6b8473', [3, 4]], [samples, MINT, []]]) {
+  for (const [trace, color, dash] of [[baseSamples, C().baseLine, [3, 4]], [samples, C().mint, []]]) {
     ctx.strokeStyle = color; ctx.lineWidth = 1.4; ctx.setLineDash(dash); ctx.beginPath();
     trace.forEach((value, i) => i && (!pendulum || Math.abs(value - trace[i - 1]) < 180) ? ctx.lineTo(x(i), y(value)) : ctx.moveTo(x(i), y(value))); ctx.stroke();
   }
@@ -672,6 +675,18 @@ function wireUI() {
   $('restart').onclick = () => { episode++; resetEpisode(); setRunning(running); };
   $('seed').onchange = () => { resetEpisode(true); setRunning(running); };
   $('ghost').onchange = () => { $('ghost-legend').hidden = !$('ghost').checked; drawScene(); };
+  // Theme toggle
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  $('theme-toggle').onclick = () => {
+    const next = document.documentElement.dataset.theme === 'light' ? '' : 'light';
+    if (next) document.documentElement.dataset.theme = next;
+    else delete document.documentElement.dataset.theme;
+    localStorage.setItem('theme', next);
+    $('theme-toggle').textContent = next === 'light' ? '◐' : '◑';
+    if (model) { renderEditor(); renderCards(); renderNetwork(); drawScene(); drawHistory(); updateMarker(); }
+  };
+  $('theme-toggle').textContent = document.documentElement.dataset.theme === 'light' ? '◐' : '◑';
   $('about-button').onclick = () => $('about').showModal();
   $('close-about').onclick = () => $('about').close();
   $('about').addEventListener('click', event => {
@@ -679,9 +694,6 @@ function wireUI() {
     const r = $('about').getBoundingClientRect();
     if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) $('about').close();
   });
-  $('help').onclick = () => $('guide').showModal();
-  $('close-help').onclick = () => $('guide').close();
-  $('guide').addEventListener('click', event => { if (event.target === $('guide')) { const r = $('guide').getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) $('guide').close(); } });
   $('comparison-button').onclick = () => $('comparison').showModal();
   $('close-comparison').onclick = () => $('comparison').close();
   $('comparison').addEventListener('click', event => {
@@ -702,12 +714,15 @@ function wireUI() {
     const file = $('import-file').files[0]; if (!file) return;
     const importVersion = environmentVersion;
     try {
-      if (file.size > 1_000_000) throw new Error('Session file is too large.');
-      const data = JSON.parse(await file.text());
+      if (!file.name.toLowerCase().endsWith('.json')) throw new Error('Only .json files are supported.');
+      if (file.size > 1_000_000) throw new Error('Session file is too large (max 1 MB).');
+      let data;
+      try { data = JSON.parse(await file.text()); } catch { throw new Error('File is not valid JSON.'); }
+      if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Expected a JSON object.');
       if (importVersion !== environmentVersion) throw new Error('Environment changed. Import into the selected environment again.');
       const imported = validateSession(data, original);
       edit(() => { model = imported; fitView(); }, 'Imported edits applied to the live policy');
-    } catch (error) { toast(error.message); }
+    } catch (error) { toast(error.message || 'Import failed.'); }
     $('import-file').value = '';
   };
   $('evaluate').onclick = async () => {
@@ -745,7 +760,7 @@ function wireUI() {
     finally { if (version === environmentVersion) { button.disabled = false; button.textContent = 'Compare 20 episodes ↗'; } }
   };
   document.addEventListener('keydown', e => {
-    if (!model || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || $('guide').open || $('about').open || $('comparison').open) return;
+    if (!model || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || $('about').open || $('comparison').open) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); $('play').click(); }
   });
@@ -907,9 +922,9 @@ async function switchEnvironment(id, force = false) {
   edges = allEdges(model); episode = 1;
   $('architecture').innerHTML = model.architecture.join(' <span>→</span> ');
   const grids = model.layers.map(layer => layer.nBases - 3);
-  $('architecture-detail').textContent = `KAN · grid ${grids.join(' / ')}. Linear head: ${model.architecture.at(-1)} → ${model.head.bias.length}${model.actionType === 'continuous' ? ' · tanh' : ' · logits'}.`;
+  const totalNeurons = model.architecture.reduce((a, b) => a + b, 0);
+  $('architecture-detail').textContent = `${model.layers.length + 1} layers · ${totalNeurons} neurons · ${edges.length} edges.`;
   inputPage = model.architecture[0] > 16 && selected.l === 0 ? Math.floor(selected.i / INPUT_PAGE_SIZE) : 0;
-  $('network-intro').innerHTML = `${edges.length} learned edge curves.<br>Click a connection to edit it.`;
   $('network').setAttribute('aria-label', `Interactive ${model.architecture.join(' to ')} actor network`);
   $('network-key').innerHTML = model.architecture.map((_, l) => `<span>${l === 0 ? 'State' : l === model.layers.length ? 'Latent' : 'Hidden ' + l}</span>`).join('');
   $('parameter-count').textContent = `${model.actorParameters.toLocaleString()} actor parameters`;
